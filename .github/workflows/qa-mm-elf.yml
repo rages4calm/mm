@@ -25,7 +25,8 @@ jobs:
           stat -c '%s bytes' baseroms/n64-us/baserom.z64
       - name: Build reference ELF with pinned recipe
         run: |
-          python3 .github/qa_mm_decomp_recipe.py --source "$GITHUB_WORKSPACE" --jobs 3
+          curl -fsSL https://raw.githubusercontent.com/rages4calm/mm/3840220ebc20c3e45f6e56602cf910857973e534/.github/qa_mm_decomp_recipe.py -o /tmp/mm_decomp_recipe.py
+          python3 /tmp/mm_decomp_recipe.py --source "$GITHUB_WORKSPACE" --jobs 3
       - name: Verify ELF output
         run: sha256sum build/n64-us/mm-n64-us.elf && ls -lh build/n64-us/mm-n64-us.elf
       - uses: actions/upload-artifact@v6
@@ -34,4 +35,5 @@ jobs:
           path: build/n64-us/mm-n64-us.elf
           if-no-files-found: error
           retention-days: 1
+
 
