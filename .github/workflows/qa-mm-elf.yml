@@ -1,0 +1,37 @@
+name: QA n64-us MM ELF artifact
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build_elf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 3be2e24123f5e71fd13f939ecc0f9d7f73252639
+      - name: Install build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils-mips-linux-gnu gcc-multilib python3-venv curl libxml2-dev unzip
+      - name: Download temporary original-image input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/mm-input baseroms/n64-us
+          gh release download qa-temp-mm-baserom -R "$GITHUB_REPOSITORY" -p mm-n64-us-baserom.zip -D /tmp/mm-input
+          unzip -p /tmp/mm-input/mm-n64-us-baserom.zip '*.z64' > baseroms/n64-us/baserom.z64
+          rm -rf /tmp/mm-input
+          stat -c '%s bytes' baseroms/n64-us/baserom.z64
+      - name: Build reference ELF with pinned recipe
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/RetroPortingToolKit/LegendOfZeldaTheMajorasMaskRecomp/1b59ed5ea006cb28f1ee9416485cf007c1e83088/tools/mm_decomp_recipe.py -o /tmp/mm_decomp_recipe.py
+          python3 /tmp/mm_decomp_recipe.py --source "$GITHUB_WORKSPACE" --jobs 3
+      - name: Verify ELF output
+        run: sha256sum build/n64-us/mm-n64-us.elf && ls -lh build/n64-us/mm-n64-us.elf
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mm-n64-us-elf
+          path: build/n64-us/mm-n64-us.elf
+          if-no-files-found: error
+          retention-days: 1
