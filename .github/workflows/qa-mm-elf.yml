@@ -25,8 +25,7 @@ jobs:
           stat -c '%s bytes' baseroms/n64-us/baserom.z64
       - name: Build reference ELF with pinned recipe
         run: |
-          curl -fsSL https://raw.githubusercontent.com/RetroPortingToolKit/LegendOfZeldaTheMajorasMaskRecomp/1b59ed5ea006cb28f1ee9416485cf007c1e83088/tools/mm_decomp_recipe.py -o /tmp/mm_decomp_recipe.py
-          python3 /tmp/mm_decomp_recipe.py --source "$GITHUB_WORKSPACE" --jobs 3
+          python3 .github/qa_mm_decomp_recipe.py --source "$GITHUB_WORKSPACE" --jobs 3
       - name: Verify ELF output
         run: sha256sum build/n64-us/mm-n64-us.elf && ls -lh build/n64-us/mm-n64-us.elf
       - uses: actions/upload-artifact@v6
@@ -35,3 +34,4 @@ jobs:
           path: build/n64-us/mm-n64-us.elf
           if-no-files-found: error
           retention-days: 1
+
