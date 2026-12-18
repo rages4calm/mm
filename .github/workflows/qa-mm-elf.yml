@@ -13,7 +13,7 @@ jobs:
       - name: Install build prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential binutils-mips-linux-gnu gcc-multilib python3-venv curl libxml2-dev unzip
+          sudo apt-get install -y build-essential binutils-mips-linux-gnu gcc-multilib python3-venv curl libxml2-dev libpng-dev zlib1g-dev unzip
       - name: Download temporary original-image input
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,5 +35,6 @@ jobs:
           path: build/n64-us/mm-n64-us.elf
           if-no-files-found: error
           retention-days: 1
+
 
 
